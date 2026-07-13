@@ -44,7 +44,7 @@
                 {
                   "Effect": "Allow",
                   "Action": ["sqs:SendMessage"],
-                  "Resource": "*"
+                  "Resource": {"Fn::Sub": ["arn:aws:sqs:${PeeringRegion}:${PeeringAccountId}:${QueueName}", {"QueueName": {"Fn::Select": ["4", {"Fn::Split": ["/", {"Ref": "PeeringSqsQueueUrl"}]}]}}]}
                 }
               ]
             }
@@ -133,22 +133,30 @@
     "PeeringVpcId": {
       "Type": "String",
       "Default": "",
-      "Description": "VPC ID of the VPC peer accepter."
+      "Description": "VPC ID of the VPC peer accepter.",
+      "AllowedPattern": "^(vpc-[0-9a-f]{8,17})?$",
+      "ConstraintDescription": "Must be a valid VPC ID (vpc-xxxxxxxx) or empty."
     },
     "PeeringRegion": {
       "Type": "String",
       "Default": "",
-      "Description": "Region code of the VPC peer accepter."
+      "Description": "Region code of the VPC peer accepter.",
+      "AllowedPattern": "^([a-z]{2}-[a-z]+-[0-9])?$",
+      "ConstraintDescription": "Must be a valid AWS region code (e.g. ap-northeast-1) or empty."
     },
     "PeeringAccountId": {
       "Type": "String",
       "Default": "",
-      "Description": "AWS Account ID of the owner of the VPC peer accepter."
+      "Description": "AWS Account ID of the owner of the VPC peer accepter.",
+      "AllowedPattern": "^([0-9]{12})?$",
+      "ConstraintDescription": "Must be a 12-digit AWS account ID or empty."
     },
     "PeeringRoleArn": {
       "Type": "String",
       "Default": "",
-      "Description": "Amazon Resource Name (ARN) of the VPC peer role of accepter."
+      "Description": "Amazon Resource Name (ARN) of the VPC peer role of accepter.",
+      "AllowedPattern": "^(arn:aws:iam::[0-9]{12}:role/.+)?$",
+      "ConstraintDescription": "Must be a valid IAM role ARN or empty."
     },
     "PeeringCidrBlock": {
       "Type": "String",
@@ -162,7 +170,9 @@
     "PeeringSqsQueueUrl": {
       "Type": "String",
       "Default": "",
-      "Description": "SQS queue URL of the VPC peer accepter."
+      "Description": "SQS queue URL of the VPC peer accepter. The publisher Lambda's sqs:SendMessage permission is scoped to the ARN derived from this URL.",
+      "AllowedPattern": "^(https://sqs\\.[a-z0-9-]+\\.amazonaws\\.com/[0-9]{12}/.+)?$",
+      "ConstraintDescription": "Must be a valid SQS queue URL (https://sqs.<region>.amazonaws.com/<account>/<name>) or empty."
     }
   },
   "Outputs": {
